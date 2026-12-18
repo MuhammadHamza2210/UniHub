@@ -1,0 +1,203 @@
+/* ================= 3D campus model (CSS 3D transforms) ================= */
+@property --rz { syntax: '<angle>'; inherits: true; initial-value: -18deg; }
+
+.c3d {
+  --c3d-roof: #ffffff;
+  --c3d-rim: rgba(19, 35, 63, 0.14);
+  --c3d-wall-n: #dde4ef;
+  --c3d-wall-s: #eef2f8;
+  --c3d-wall-e: #d2dbe8;
+  --c3d-wall-w: #e4e9f2;
+  --c3d-win: rgba(19, 35, 63, 0.16);
+  --c3d-path: #ffffff;
+  --c3d-base: #c9d2e0;
+  --c3d-base-2: #b7c2d4;
+  --c3d-tree-1: #8fd19b;
+  --c3d-tree-2: #3e8c55;
+  position: relative;
+}
+html[data-theme='dark'] .c3d {
+  /* night-time campus: dark blocks with lit windows */
+  --c3d-roof: #22324f;
+  --c3d-rim: rgba(255, 255, 255, 0.08);
+  --c3d-wall-n: #172540;
+  --c3d-wall-s: #1d2c4b;
+  --c3d-wall-e: #142139;
+  --c3d-wall-w: #1a2846;
+  --c3d-win: rgba(255, 201, 71, 0.62);
+  --c3d-path: #2a3a5a;
+  --c3d-base: #16233d;
+  --c3d-base-2: #0f1a30;
+  --c3d-tree-1: #3f8a55;
+  --c3d-tree-2: #1c4d2e;
+}
+html[data-contrast='high'] .c3d {
+  --c3d-roof: #ffffff; --c3d-rim: #000; --c3d-wall-n: #fff; --c3d-wall-s: #fff; --c3d-wall-e: #eee; --c3d-wall-w: #f5f5f5;
+  --c3d-win: rgba(0, 0, 0, 0.35); --c3d-path: #9a9a9a; --c3d-base: #000; --c3d-base-2: #000;
+}
+
+.c3d__stage {
+  position: relative;
+  height: clamp(20rem, 40vw, 33rem);
+  perspective: 2400px;
+  perspective-origin: 50% 20%;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+.c3d__stage::before {
+  /* soft shadow so the model seems to float above the page */
+  content: ''; position: absolute; left: 12%; right: 12%; bottom: 6%; height: 22%;
+  background: radial-gradient(closest-side, rgba(10, 18, 34, 0.16), transparent);
+  filter: blur(8px); pointer-events: none;
+}
+html[data-theme='dark'] .c3d__stage::before { background: radial-gradient(closest-side, rgba(242, 183, 5, 0.1), transparent); }
+.c3d__stage.is-dragging { cursor: grabbing; }
+
+.c3d__scene {
+  position: absolute; left: 50%; top: 52%;
+  transform-style: preserve-3d;
+  transform: scale(var(--s)) rotateX(var(--tilt)) rotateZ(calc(var(--rz) + var(--drag)));
+  animation: c3d-spin 110s linear infinite;
+}
+.c3d__scene.is-paused { animation-play-state: paused; }
+.c3d__scene.is-still { animation: none; --rz: -18deg; }
+@keyframes c3d-spin { from { --rz: -18deg; } to { --rz: 342deg; } }
+
+.c3d__scene > *, .c3d__bld { position: absolute; transform-style: preserve-3d; }
+.c3d__ground { left: 0; top: 0; overflow: visible; }
+
+/* model base with thickness */
+.c3d__base { background: linear-gradient(var(--c3d-base), var(--c3d-base-2)); }
+.c3d__base--s, .c3d__base--n { left: 0; height: 22px; transform-origin: top; transform: rotateX(-90deg); }
+.c3d__base--n { top: 0; }
+.c3d__base--e, .c3d__base--w { top: 0; width: 22px; transform-origin: left; transform: rotateY(90deg); background: linear-gradient(90deg, var(--c3d-base), var(--c3d-base-2)); }
+.c3d__base--w { left: 0; }
+
+.c3d__plot { fill: var(--map-ground); stroke: var(--line); stroke-width: 2; }
+.c3d__lawn { fill: var(--map-lawn); }
+.c3d__path { stroke: var(--c3d-path); stroke-width: 16; stroke-linecap: round; }
+.c3d__path--stairs { stroke-dasharray: 3 7; stroke: var(--map-stairs); stroke-opacity: 0.6; }
+.c3d__path--ramp { stroke: var(--map-ramp); }
+.c3d__route-glow { fill: none; stroke: var(--signal); stroke-opacity: 0.28; stroke-width: 26; stroke-linecap: round; stroke-linejoin: round; }
+.c3d__route { fill: none; stroke: var(--signal); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 18 12; animation: c3d-flow 1.6s linear infinite; }
+@keyframes c3d-flow { to { stroke-dashoffset: -30; } }
+.c3d__walker { fill: #ffffff; stroke: var(--route); stroke-width: 5; }
+.c3d__gate { fill: #13233f; stroke: var(--signal); stroke-width: 5; }
+
+/* buildings */
+.c3d__shadow {
+  position: absolute; inset: 0; border-radius: 6px;
+  background: rgba(10, 18, 34, 0.22);
+  transform: translate3d(12px, 16px, 0.5px);
+  filter: blur(8px);
+}
+html[data-theme='dark'] .c3d__shadow { background: rgba(0, 0, 0, 0.5); }
+.c3d__wall { position: absolute; left: 0; top: 0; box-shadow: inset 0 0 0 1px var(--c3d-rim); }
+.c3d__wall--n, .c3d__wall--s {
+  transform-origin: top; transform: rotateX(90deg);
+  background:
+    repeating-linear-gradient(to right, var(--wall) 0 9px, transparent 9px 22px),
+    repeating-linear-gradient(to bottom, var(--wall) 0 12px, var(--c3d-win) 12px 24px, var(--wall) 24px 26px),
+    var(--wall);
+}
+.c3d__wall--e, .c3d__wall--w {
+  transform-origin: left; transform: rotateY(-90deg);
+  background:
+    repeating-linear-gradient(to bottom, var(--wall) 0 9px, transparent 9px 22px),
+    repeating-linear-gradient(to right, var(--wall) 0 12px, var(--c3d-win) 12px 24px, var(--wall) 24px 26px),
+    var(--wall);
+}
+.c3d__wall--n { --wall: var(--c3d-wall-n); }
+.c3d__wall--s { --wall: var(--c3d-wall-s); }
+.c3d__wall--e { --wall: var(--c3d-wall-e); }
+.c3d__wall--w { --wall: var(--c3d-wall-w); }
+.c3d__roof {
+  position: absolute; inset: 0;
+  display: grid; place-items: center;
+  background: var(--c3d-roof);
+  box-shadow: inset 0 0 0 3px var(--c3d-rim), inset 0 0 0 10px var(--c3d-roof), inset 0 0 0 11px var(--c3d-rim);
+  transform: translateZ(var(--h));
+}
+.c3d__code {
+  display: grid; place-items: center; min-width: 46px; height: 40px; padding: 0 8px; border-radius: 6px;
+  background: #13233f; color: var(--signal);
+  font-family: var(--font-display); font-weight: 900; font-size: 22px;
+}
+.c3d__bld.is-flat .c3d__roof {
+  background: repeating-linear-gradient(to right, var(--c3d-path) 0 3px, transparent 3px 26px), var(--map-path);
+  box-shadow: inset 0 0 0 2px var(--c3d-rim);
+}
+.c3d__bld.is-flat .c3d__shadow { display: none; }
+.c3d__bld.is-dest .c3d__roof { --c3d-roof: #fff4cc; box-shadow: inset 0 0 0 4px var(--signal), inset 0 0 0 12px #fff4cc, inset 0 0 0 13px rgba(242, 183, 5, 0.6); }
+html[data-theme='dark'] .c3d__bld.is-dest .c3d__roof { --c3d-roof: #3b3420; box-shadow: inset 0 0 0 4px var(--signal), inset 0 0 0 12px #3b3420, inset 0 0 0 13px rgba(242, 183, 5, 0.6); }
+.c3d__bld.is-dest .c3d__wall { box-shadow: inset 0 0 0 2px rgba(242, 183, 5, 0.7); }
+
+/* billboards always face the viewer: undo the model's spin and tilt */
+.c3d__bb {
+  position: absolute; width: 0; height: 0;
+  transform-style: preserve-3d;
+  transform: translateZ(var(--z)) rotateZ(calc(-1 * (var(--rz) + var(--drag)))) rotateX(calc(-1 * var(--tilt)));
+}
+.c3d__bb > * { position: absolute; left: 0; bottom: 0; transform: translateX(-50%); }
+
+.c3d__tree i {
+  display: block; width: 30px; height: 40px;
+  background:
+    radial-gradient(circle at 50% 36%, var(--c3d-tree-1) 0 10px, var(--c3d-tree-2) 15px, transparent 15.5px),
+    linear-gradient(#7a5a3a, #7a5a3a) 50% 100% / 4px 12px no-repeat;
+  transform: translateX(-50%) scale(calc(1 + var(--t)));
+  transform-origin: bottom;
+}
+
+.c3d__label span {
+  display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
+  padding: 5px 14px 5px 5px; border-radius: 999px;
+  background: var(--surface); color: var(--ink); border: 1.5px solid var(--line);
+  font-family: var(--font-display); font-weight: 800; font-size: 21px; line-height: 1;
+  box-shadow: 0 10px 24px -10px rgba(10, 18, 34, 0.5);
+}
+.c3d__label span b { display: grid; place-items: center; min-width: 32px; height: 30px; padding: 0 5px; border-radius: 999px; background: #13233f; color: var(--signal); font-weight: 900; }
+.c3d__label:not(:has(b)) span { padding-left: 14px; }
+.c3d__label.is-dest span { border-color: var(--signal); box-shadow: 0 0 0 4px rgba(242, 183, 5, 0.25), 0 10px 24px -10px rgba(10, 18, 34, 0.5); }
+
+.c3d__pin i {
+  display: block; width: 44px; height: 44px;
+  border-radius: 50% 50% 50% 0; transform: translateX(-50%) rotate(-45deg);
+  background: var(--alert); box-shadow: inset 0 0 0 11px var(--alert), inset 0 0 0 30px #fff;
+  animation: c3d-bob 1.8s var(--ease) infinite;
+}
+@keyframes c3d-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -14px; } }
+
+.c3d__dome i { display: block; width: 46px; height: 24px; border-radius: 46px 46px 0 0; background: radial-gradient(circle at 35% 40%, #ffffff, #9fd8cf 70%); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.1); }
+html[data-theme='dark'] .c3d__dome i { background: radial-gradient(circle at 35% 40%, #4fb9ad, #1b5d56 70%); }
+
+/* controls under the model */
+.c3d__bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin-top: var(--s2); flex-wrap: wrap; }
+.c3d__legend { display: inline-flex; align-items: center; gap: var(--s2); color: var(--ink-2); font-size: var(--t-sm); font-weight: 700; }
+.c3d__legend-route { width: 28px; height: 6px; border-radius: 3px; background: repeating-linear-gradient(90deg, var(--signal) 0 8px, transparent 8px 12px); box-shadow: 0 0 0 3px rgba(242, 183, 5, 0.2); }
+.c3d__controls { display: inline-flex; gap: var(--s2); }
+.c3d__btn {
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+  border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--ink);
+  transition: border-color var(--dur) var(--ease), transform 160ms var(--ease);
+}
+.c3d__btn:hover { border-color: var(--ink); }
+.c3d__btn:active { transform: scale(0.94); }
+.c3d__btn[aria-pressed='true'] { background: var(--solid); color: var(--on-solid); border-color: var(--solid); }
+.c3d__hint { position: absolute; top: var(--s3); inset-inline-end: var(--s4); font-size: var(--t-xs); font-weight: 700; color: var(--ink-3); background: color-mix(in srgb, var(--surface) 80%, transparent); padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); pointer-events: none; }
+
+/* ---------- landing section around the model ---------- */
+.lp-campus { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.25fr); gap: var(--s7); align-items: center; }
+.lp-campus__copy h2 { font-size: clamp(1.9rem, 1.2rem + 2.2vw, 2.9rem); font-weight: 900; letter-spacing: -0.03em; line-height: 1.06; }
+.lp-campus__copy > p { color: var(--ink-2); font-size: 1.15rem; margin-top: var(--s3); max-width: 46ch; }
+.lp-campus__copy .btn { margin-top: var(--s6); }
+@media (max-width: 999px) { .lp-campus { grid-template-columns: 1fr; gap: var(--s5); } }
+
+@media (max-width: 599px) {
+  .c3d__stage { height: 18rem; }
+  .c3d__label:not(.is-dest) { display: none; }
+  .c3d__label.is-dest span { font-size: 34px; }
+  .c3d__label.is-dest span b { min-width: 44px; height: 42px; }
+  .c3d__hint { display: none; }
+}

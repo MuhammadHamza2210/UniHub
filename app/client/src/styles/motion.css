@@ -1,0 +1,87 @@
+/* ---------- Shared motion ---------- */
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+
+/* each page fades up when you navigate to it */
+.page { animation: page-in 460ms var(--ease-out) backwards; }
+@keyframes page-in { from { opacity: 0; transform: translateY(10px); } }
+
+/* lists arrive one row after another */
+.event-list > *, .ticket-list > *, .org-list > *, .review-list > *, .type-grid > *, .news > li {
+  animation: rise 520ms var(--ease-out) both;
+}
+.event-list > :nth-child(2), .ticket-list > :nth-child(2), .org-list > :nth-child(2), .review-list > :nth-child(2), .type-grid > :nth-child(2), .news > li:nth-child(2) { animation-delay: 50ms; }
+.event-list > :nth-child(3), .ticket-list > :nth-child(3), .org-list > :nth-child(3), .review-list > :nth-child(3), .type-grid > :nth-child(3), .news > li:nth-child(3) { animation-delay: 100ms; }
+.event-list > :nth-child(4), .ticket-list > :nth-child(4), .org-list > :nth-child(4), .review-list > :nth-child(4), .type-grid > :nth-child(4), .news > li:nth-child(4) { animation-delay: 150ms; }
+.event-list > :nth-child(5), .ticket-list > :nth-child(5), .org-list > :nth-child(5), .type-grid > :nth-child(5) { animation-delay: 200ms; }
+.event-list > :nth-child(6), .ticket-list > :nth-child(6), .org-list > :nth-child(6), .type-grid > :nth-child(6) { animation-delay: 250ms; }
+.event-list > :nth-child(n+7), .ticket-list > :nth-child(n+7), .org-list > :nth-child(n+7) { animation-delay: 300ms; }
+.day-group { animation: rise 520ms var(--ease-out) backwards; }
+
+/* map: pulsing start point and a pin that drops in */
+.map-start-pulse { transform-box: fill-box; transform-origin: center; animation: pulse-ring 2.2s var(--ease-out) infinite; }
+@keyframes pulse-ring { from { transform: scale(1); opacity: 0.9; } to { transform: scale(2.6); opacity: 0; } }
+.map-pin { animation: pin-bounce 700ms 700ms var(--ease-spring) both; }
+@keyframes pin-bounce { from { opacity: 0; transform: translateY(-28px); } }
+.map-pin-shadow { transform-box: fill-box; transform-origin: center; animation: shadow-in 700ms 700ms var(--ease-spring) both; }
+@keyframes shadow-in { from { opacity: 0; transform: scale(0.3); } }
+.map-bld__body { transition: fill var(--dur) var(--ease), stroke-width var(--dur) var(--ease); }
+
+/* ---------- Home greeting ---------- */
+.greet { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--s3) var(--s5); margin-bottom: var(--s5); }
+.greet__hi { font-family: var(--font-display); font-size: var(--t-2xl); font-weight: 900; letter-spacing: -0.02em; line-height: 1.15; color: var(--ink); }
+.greet p { color: var(--ink-2); margin-top: var(--s1); }
+.greet__quick { display: flex; flex-wrap: wrap; gap: var(--s2); }
+
+/* ---------- Guided tour ---------- */
+.tour { position: fixed; inset: 0; z-index: 85; }
+.tour__spot {
+  position: fixed; border-radius: 14px;
+  box-shadow: 0 0 0 9999px var(--scrim), 0 0 0 3px var(--signal), 0 0 24px 6px rgba(242, 183, 5, 0.45);
+  transition: left 480ms var(--ease-out), top 480ms var(--ease-out), width 480ms var(--ease-out), height 480ms var(--ease-out);
+  pointer-events: none;
+  animation: spot-in 400ms var(--ease-out);
+}
+.tour__spot::after { content: ''; position: absolute; inset: -3px; border-radius: inherit; border: 3px solid var(--signal); animation: spot-pulse 1.8s var(--ease-out) infinite; }
+@keyframes spot-pulse { from { opacity: 0.8; transform: scale(1); } to { opacity: 0; transform: scale(1.15); } }
+@keyframes spot-in { from { opacity: 0; } }
+.tour__spot--none { left: 50%; top: 50%; width: 0; height: 0; box-shadow: 0 0 0 9999px var(--scrim); }
+.tour__spot--none::after { display: none; }
+.tour__card {
+  position: fixed; width: min(22rem, calc(100vw - 2rem));
+  padding: var(--s5); border-radius: 18px;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line);
+  box-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.55);
+  display: flex; flex-direction: column; gap: var(--s3);
+  transition: left 480ms var(--ease-out), top 480ms var(--ease-out);
+  animation: tour-card 420ms var(--ease-spring);
+}
+@keyframes tour-card { from { opacity: 0; transform: translateY(8px) scale(0.97); } }
+.tour__card--center { width: min(26rem, calc(100vw - 2rem)); text-align: start; }
+html[data-contrast='high'] .tour__card { border: 3px solid #000; }
+.tour__top { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
+.tour__count { font-size: var(--t-xs); font-weight: 700; color: var(--ink-3); background: var(--surface-2); padding: 3px 10px; border-radius: var(--r-pill); }
+.tour__skip { width: 36px; height: 36px; border-radius: 50%; border: 0; background: transparent; color: var(--ink-2); display: grid; place-items: center; }
+.tour__skip:hover { background: var(--surface-2); }
+.tour__title { font-size: var(--t-lg); font-weight: 900; letter-spacing: -0.01em; }
+.tour__body { color: var(--ink-2); }
+.tour__dots { display: flex; gap: 5px; }
+.tour__dots span { height: 6px; width: 6px; border-radius: 3px; background: var(--line-strong); transition: width 400ms var(--ease-out), background 300ms var(--ease); }
+.tour__dots .is-done { background: var(--route); }
+.tour__dots .is-on { width: 22px; background: var(--signal); }
+.tour__actions { display: flex; justify-content: space-between; gap: var(--s2); margin-top: var(--s1); }
+.tour__card :focus-visible { outline-offset: 3px; }
+
+/* ---------- Small extras ---------- */
+.boot { min-height: 100dvh; background: var(--paper); }
+.greet__quick .chip { text-decoration: none; }
+.demo-box__ready { color: var(--route-ink); font-weight: 700; }
+.auth__signs .sign { animation: sign-in 700ms var(--ease-out) both; }
+.auth__signs .sign:nth-child(2) { animation-delay: 120ms; }
+.auth__signs .sign:nth-child(3) { animation-delay: 240ms; }
+.auth__signs .sign:nth-child(4) { animation-delay: 360ms; }
+@keyframes sign-in { from { opacity: 0; transform: translateX(-24px); } }
+html[dir='rtl'] .auth__signs .sign { animation-name: sign-in-rtl; }
+@keyframes sign-in-rtl { from { opacity: 0; transform: translateX(24px); } }
+.sign__arrow { display: inline-block; animation: nudge 2.4s var(--ease) infinite; }
+@keyframes nudge { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(3px, -2px); } }
+.auth__inner { animation: rise 600ms 100ms var(--ease-out) backwards; }

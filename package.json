@@ -1,0 +1,11 @@
+{
+  "name": "unihub-bukc-project",
+  "private": true,
+  "description": "Shortcut scripts so npm commands also work from the project folder. The app itself lives in ./app",
+  "scripts": {
+    "setup": "npm --prefix app run setup",
+    "start": "npm --prefix app start",
+    "dev": "npm --prefix app run dev",
+    "reset": "npm --prefix app run reset"
+  }
+}

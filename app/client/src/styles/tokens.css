@@ -1,0 +1,227 @@
+/* UniHub BUKC design tokens — "campus wayfinding"
+   Text:    --ink, --ink-2, --ink-3
+   Brand:   --brand (navy surfaces such as the rail, board and ticket stub) with --on-brand text
+   Fills:   --solid / --on-solid for strong buttons, pressed chips and step numbers
+   Status:  --route, --signal, --alert each with -soft (tint), -ink (text on tint) and --on-* (text on fill)
+*/
+:root {
+  color-scheme: light;
+
+  --ink: #13233f;
+  --ink-2: #3c4a63;
+  --ink-3: #5d6a80;
+  --paper: #f4f6fa;
+  --surface: #ffffff;
+  --surface-2: #eaeef5;
+  --surface-3: #f8f9fc;
+  --line: #dde2eb;
+  --line-strong: #aeb8c9;
+
+  --brand: #13233f;
+  --brand-2: #1c3054;
+  --brand-line: #2a3f66;
+  --on-brand: #ffffff;
+  --on-brand-2: #c3cde0;
+  --on-brand-3: #9fb0cb;
+
+  --solid: #13233f;
+  --solid-hover: #213a66;
+  --on-solid: #ffffff;
+
+  --signal: #f2b705;
+  --signal-hover: #ffc61a;
+  --on-signal: #13233f;
+  --signal-soft: #fff4cc;
+  --signal-ink: #6b4d00;
+
+  --route: #0b7a75;
+  --route-hover: #08625e;
+  --on-route: #ffffff;
+  --route-soft: #e1f3f1;
+  --route-ink: #064b48;
+
+  --alert: #c8102e;
+  --on-alert: #ffffff;
+  --alert-soft: #fde8eb;
+  --alert-ink: #7a0a1c;
+
+  --focus: #1f6feb;
+  --plate-code: #13233f;
+  --plate-line: #13233f;
+  --scrim: rgba(10, 18, 34, 0.5);
+
+  --cat-workshop: #2453c7;
+  --cat-seminar: #6a3fb5;
+  --cat-society: #0b7a75;
+  --cat-career: #a3540b;
+  --cat-sports: #b4232f;
+  --cat-cultural: #8a2d6b;
+
+  --map-ground: #eef1f6;
+  --map-lawn: #dcebd9;
+  --map-lawn-dot: #c6dec2;
+  --map-lawn-text: #4d6b49;
+  --map-path: #c9d1de;
+  --map-stairs: #13233f;
+  --map-ramp: #8fd0c9;
+
+  --font-display: 'Overpass', 'Segoe UI', system-ui, sans-serif;
+  --font-body: 'Atkinson Hyperlegible', 'Segoe UI', system-ui, sans-serif;
+  --leading: 1.55;
+  --tracking: 0;
+
+  --t-xs: 0.8125rem;
+  --t-sm: 0.9375rem;
+  --t-md: 1.0625rem;
+  --t-lg: 1.3125rem;
+  --t-xl: 1.625rem;
+  --t-2xl: 2.0625rem;
+  --t-3xl: 2.625rem;
+  --t-4xl: clamp(2.5rem, 1.6rem + 3.6vw, 4.25rem);
+
+  --s1: 0.25rem; --s2: 0.5rem; --s3: 0.75rem; --s4: 1rem; --s5: 1.5rem; --s6: 2rem; --s7: 3rem; --s8: 4rem; --s9: 6rem;
+
+  --r-plate: 4px;
+  --r-ctl: 10px;
+  --r-panel: 14px;
+  --r-pill: 999px;
+
+  --shadow-1: 0 1px 2px rgba(19, 35, 63, 0.06), 0 1px 1px rgba(19, 35, 63, 0.04);
+  --shadow-2: 0 1px 2px rgba(19, 35, 63, 0.06), 0 10px 24px -14px rgba(19, 35, 63, 0.3);
+  --shadow-3: 0 2px 4px rgba(19, 35, 63, 0.06), 0 24px 48px -20px rgba(19, 35, 63, 0.45);
+  --shadow-lift: var(--shadow-2);
+
+  --rail-w: 15.5rem;
+  --tabbar-h: 4.25rem;
+  --topbar-h: 4.25rem;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur: 220ms;
+}
+
+/* ---------- Dark theme ---------- */
+html[data-theme='dark'] {
+  color-scheme: dark;
+
+  --ink: #e8edf6;
+  --ink-2: #b8c3d6;
+  --ink-3: #8e9bb3;
+  --paper: #0a1222;
+  --surface: #111c31;
+  --surface-2: #1a2743;
+  --surface-3: #0e182b;
+  --line: #233150;
+  --line-strong: #3a4b6d;
+
+  --brand: #0d1830;
+  --brand-2: #15274a;
+  --brand-line: #2a3d63;
+
+  --solid: #e8edf6;
+  --solid-hover: #ffffff;
+  --on-solid: #0a1222;
+
+  --signal-soft: rgba(242, 183, 5, 0.14);
+  --signal-ink: #ffd35c;
+
+  --route: #2cb5ab;
+  --route-hover: #45c9bf;
+  --on-route: #03211f;
+  --route-soft: rgba(44, 181, 171, 0.15);
+  --route-ink: #8be6dc;
+
+  --alert: #ff6b7d;
+  --on-alert: #2b0008;
+  --alert-soft: rgba(255, 107, 125, 0.14);
+  --alert-ink: #ffb8c1;
+
+  --focus: #6fa8ff;
+  --plate-code: #13233f;
+  --plate-line: #3a4b6d;
+  --scrim: rgba(2, 6, 14, 0.66);
+
+  --cat-workshop: #7a9dff;
+  --cat-seminar: #ae93f2;
+  --cat-society: #2cb5ab;
+  --cat-career: #e6a05a;
+  --cat-sports: #ff7d8c;
+  --cat-cultural: #e486c2;
+
+  --map-ground: #0f1a2e;
+  --map-lawn: #14301f;
+  --map-lawn-dot: #1d4229;
+  --map-lawn-text: #8cc79a;
+  --map-path: #2b3a58;
+  --map-stairs: #e8edf6;
+  --map-ramp: #1f6f69;
+
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-2: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 28px -14px rgba(0, 0, 0, 0.7);
+  --shadow-3: 0 2px 4px rgba(0, 0, 0, 0.35), 0 28px 56px -20px rgba(0, 0, 0, 0.8);
+}
+
+/* text size steps (applied to <html>) */
+html[data-text='1'] { font-size: 112.5%; }
+html[data-text='2'] { font-size: 125%; }
+html[data-text='3'] { font-size: 143.75%; }
+
+/* high contrast: always its own light palette (prefs forces data-theme=light) */
+html[data-contrast='high'] {
+  color-scheme: light;
+  --ink: #000000;
+  --ink-2: #000000;
+  --ink-3: #1a1a1a;
+  --paper: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f0f0f0;
+  --surface-3: #ffffff;
+  --line: #000000;
+  --line-strong: #000000;
+  --brand: #000000;
+  --brand-2: #000000;
+  --brand-line: #ffffff;
+  --on-brand-2: #ffffff;
+  --on-brand-3: #ffffff;
+  --solid: #000000;
+  --solid-hover: #000000;
+  --on-solid: #ffffff;
+  --signal-ink: #000000;
+  --route: #00564f;
+  --route-hover: #00403b;
+  --route-soft: #d9f2ee;
+  --route-ink: #00332f;
+  --alert: #a00020;
+  --alert-ink: #000000;
+  --focus: #0040c0;
+  --plate-code: #000000;
+  --plate-line: #000000;
+  --map-ground: #ffffff;
+  --map-lawn: #ffffff;
+  --map-lawn-dot: #000000;
+  --map-lawn-text: #000000;
+  --map-path: #9a9a9a;
+  --map-stairs: #000000;
+  --map-ramp: #00564f;
+  --shadow-1: none;
+  --shadow-2: none;
+  --shadow-3: none;
+}
+
+html[data-font='dyslexic'] {
+  --font-display: 'OpenDyslexic', 'Comic Sans MS', sans-serif;
+  --font-body: 'OpenDyslexic', 'Comic Sans MS', sans-serif;
+  --leading: 1.75;
+  --tracking: 0.02em;
+}
+
+html[lang='ur'] {
+  --font-display: 'Noto Nastaliq Urdu', 'Atkinson Hyperlegible', serif;
+  --font-body: 'Noto Nastaliq Urdu', 'Atkinson Hyperlegible', serif;
+  --leading: 2.1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur: 0ms; }
+}
+html[data-motion='reduce'] { --dur: 0ms; }

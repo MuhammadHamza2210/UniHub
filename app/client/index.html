@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#13233F" />
+    <meta name="description" content="UniHub BUKC: find events, register for workshops and find your way around Bahria University Karachi Campus." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>UniHub BUKC</title>
+    <script>
+      // Apply saved display settings before the first paint so dark mode does not flash white.
+      (function () {
+        try {
+          var p = JSON.parse(localStorage.getItem('uh_prefs') || '{}')
+          var h = document.documentElement
+          var dark = p.theme === 'dark' || ((!p.theme || p.theme === 'system') && window.matchMedia('(prefers-color-scheme: dark)').matches)
+          h.dataset.theme = p.contrast === 'high' ? 'light' : dark ? 'dark' : 'light'
+          if (p.contrast) h.dataset.contrast = p.contrast
+          if (p.text != null) h.dataset.text = String(p.text)
+          if (p.font) h.dataset.font = p.font
+          if (p.motion) h.dataset.motion = p.motion
+          if (p.lang === 'ur') { h.lang = 'ur'; h.dir = 'rtl' }
+        } catch (e) { /* storage blocked: defaults apply */ }
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script src="/book-intro.js"></script>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
