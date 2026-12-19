@@ -8,13 +8,13 @@
   const host = document.createElement('div')
   const shadow = host.attachShadow({mode:'open'})
   shadow.innerHTML = `<style>
-    :host{position:fixed;inset:0;z-index:2147483646;display:block;direction:ltr;isolation:isolate;background:radial-gradient(ellipse at 50% 43%,#27476b 0,#10233f 44%,#050e1e 90%);overflow:hidden;color:#fff;transition:opacity .42s ease}
+    :host{position:fixed;inset:0;z-index:2147483646;display:block;direction:ltr;isolation:isolate;background:radial-gradient(ellipse at 50% 43%,#27476b 0,#10233f 44%,#050e1e 90%);overflow:hidden;color:#fff}
     canvas{position:absolute;inset:0;width:100%;height:100%}
     .stage{position:absolute;inset:0;display:grid;place-items:center;perspective:1450px}
     .volume{width:min(39vw,41vh,380px);aspect-ratio:3/4;position:relative;transform-style:preserve-3d;will-change:transform}
     .volume canvas{backface-visibility:hidden}
     .block{position:absolute;inset:1.2% 1.5% 1.2% 0;transform-style:preserve-3d}
-    .edge{position:absolute;background:repeating-linear-gradient(90deg,#e6d4ac 0px,#fff7e3 1px,#d7bf91 2px);right:0;top:0;width:9%;height:100%;transform-origin:right;transform:rotateY(90deg)}
+    .edge{position:absolute;background:repeating-linear-gradient(90deg,#e6d4ac 0px,#fff7e3 1px,#d7bf91 2px);right:0;top:0;width:9%;height:100%;transform-origin:right;transform:rotateY(-90deg)}
     .spine{position:absolute;left:0;width:9%;height:100%;background:linear-gradient(90deg,#0b1831,#325179,#132340);transform-origin:left;transform:rotateY(90deg)}
     .floor{position:absolute;width:56%;height:7%;bottom:15%;left:22%;background:#010717;filter:blur(22px);border-radius:50%}
     .caption{position:absolute;bottom:8%;width:100%;text-align:center;font:600 11px/1.4 Arial,sans-serif;letter-spacing:.26em;color:#f5d794}
@@ -46,7 +46,7 @@
   document.body.append(host)
   html.style.overflow='hidden'
   root.inert=true
-  timer=setTimeout(finish,6200)
+  timer=setTimeout(finish,7500)
   const clamp=x=>Math.min(1,Math.max(0,x)), smooth=x=>(x=clamp(x),x*x*(3-2*x))
   const gold='#f6d487', navy='#112544', tau=2*Math.PI
   function line(c,points,color,width=2){
@@ -60,7 +60,7 @@
     const grad=c.createLinearGradient(0,0,600,800)
     grad.addColorStop(0,cover?'#284973':'#fffdf4');grad.addColorStop(1,cover?'#09172f':'#e7d9bc')
     c.fillStyle=grad;c.beginPath();c.roundRect(0,0,600,800,[5,20,20,5]);c.fill()
-    for(let i=0;i<26000;i++){c.fillStyle=i%2?'#ffffff15':'#00000012';c.fillRect(Math.random()*596,Math.random()*797,2,1)}
+    for(let i=0;i<2800;i++){c.fillStyle=i%2?'#ffffff15':'#00000012';c.fillRect(Math.random()*596,Math.random()*797,2,1)}
     function type(str,y,size,font='Georgia',color=cover?gold:navy){
       c.fillStyle=color;c.font='bold '+size+'px '+font;c.textAlign='center';c.fillText(str,310,y,500)
     }
@@ -102,20 +102,29 @@
       }
       type(['Discover workshops','QR check-in','Step-free routes'][k],649,33)
       line(c,[[60,703],[540,703]],'#b39457');type('Bahria University Karachi',751,19,'Arial')
-      const g=c.createLinearGradient(0,0,110,0);g.addColorStop(0,'#3b260756');g.addColorStop(1,'#674f0900');c.fillStyle=g;c.fillRect(0,0,110,800)
+      
     }
     return a
   }
   const textures=[-1,0,1,2].map(drawBookFace)
   const layers=[]
-  function sheet(texture){
+  function sheet(texture,reverse=false){
     const a=document.createElement('canvas')
-    a.width=600;a.height=800;a.getContext('2d').drawImage(texture,0,0)
+    a.width=600;a.height=800;const c=a.getContext('2d')
+    c.drawImage(texture,0,0)
+    if(texture!==textures[0]){
+      // Bake the gutter into each side so it stays beside the spine.
+      const x=reverse?600:0
+      const g=c.createLinearGradient(x,0,reverse?420:180,0)
+      g.addColorStop(0,'#37230966');g.addColorStop(.27,'#87591823');g.addColorStop(1,'#87591800')
+      c.globalCompositeOperation='source-atop'
+      c.fillStyle=g;c.fillRect(0,0,600,800)
+    }
     a.style.transformOrigin='left center';book.append(a);return a
   }
   const rear=sheet(textures[0])
   for(let i=0;i<9;i++){
-    const front=sheet(textures[i===0?0:1+(i-1)%3]),back=sheet(textures[1+(i+1)%3])
+    const front=sheet(textures[i===0?0:1+(i-1)%3]),back=sheet(textures[1+(i+1)%3],true)
     if(i)for(const a of [front,back])a.style.cssText+=';height:97.6%;width:98.5%;top:1.2%'
     layers.push({front,back})
   }
@@ -124,8 +133,10 @@
   let W,H,unit
   function resize(){
     W=host.clientWidth;H=host.clientHeight;unit=book.offsetWidth
-    const d=Math.min(2,devicePixelRatio)
+    const d=Math.min(1.5,devicePixelRatio,1600/Math.max(W,H))
     for(const el of [sky,fx]){el.width=W*d;el.height=H*d;el.getContext('2d').scale(d,d)}
+    rear.style.transform='translateZ('+(-unit*.089)+'px) translateX(100%) rotateY(180deg)'
+    layers.forEach(layer=>layer.progress=-1)
     const c=sky.getContext('2d')
     for(const [x,y,r] of stars){c.fillStyle='rgba(255,221,149,'+(.13+.55*r)+')';c.beginPath();c.arc(x*W,y*H,.3+r*1.25,0,tau);c.fill()}
     for(const r of [.36,.375,.57]){
@@ -134,45 +145,57 @@
   }
   resize()
   const floor=shadow.querySelector('.floor'), caption=shadow.querySelector('.caption')
-  let start
+  // Keep the sequence continuous if app startup briefly blocks the main thread.
+  let last, elapsed=0
   function render(now){
     if(done)return
     if(W!==host.clientWidth||H!==host.clientHeight)resize()
-    start??=now
-    const t=(now-start)/1000,drop=clamp(t/1.28),open=smooth((t-1.48)/.95)
-    const zoom=smooth((t-3.47)/.79),burst=clamp((t-3.58)/1.05)
-    const fall=1-Math.pow(1-drop,3), turn=smooth(t/1.29)
-    const y=-(1-fall)*(H*.62+unit)+Math.sin(drop*Math.PI*2)*unit*.07
-    const mag=(.7+.3*fall)*(1+(W<650?.42:.13)*(1-open)+zoom*1.6)
-    book.style.transform='translateY('+y+'px) rotateZ('+(-38+33*fall+5*open)+'deg) rotateX('+(52-43*fall+15*open-22*zoom)+'deg) rotateY('+(-371+360*turn+11*open)+'deg) scale3d('+mag+','+mag+','+mag+') translateX('+(50*open)+'%)'
-    floor.style.opacity=drop*(1-zoom)*.66
-    caption.style.opacity=1-zoom
+    if(last!==undefined)elapsed+=Math.min(64,now-last)
+    last=now
+    const t=elapsed/1000
+    const phase=(start,duration)=>smooth((t-start)/duration)
+    const fall=1-(1-clamp(t/1.54))**3
+    const spin=1-(1-clamp(t/1.48))**2.4
+    const settle=phase(.86,.49)-phase(1.35,.56)
+    const open=phase(1.63,1.15), spread=phase(1.67,2.32)
+    const zoom=phase(3.96,1.15), burst=clamp((t-4.08)/1.14)
+    const y=-(1-fall)*(H*.59+unit)+unit*(.038*settle-.03*spread)
+    const roll=-32+27*fall+2.4*settle+5*open
+    const pitch=43-35*fall-3*settle+13*open-18*zoom
+    const yaw=-371+360*spin+4*settle+11*open
+    const mag=(.73+.27*fall)*(1+(W<650?.36:.11)*(1-open)+.045*spread+1.25*zoom)
+    book.style.transform=`translateY(${y}px) rotateZ(${roll}deg) rotateX(${pitch}deg) rotateY(${yaw}deg) scale3d(${mag},${mag},${mag}) translateX(${50*open}%)`
+    floor.style.opacity=fall*(1-zoom)*.66
+    floor.style.transform='scaleX('+(.45+.35*fall+.36*open)+')'
+    caption.style.opacity=1-phase(3.86,.53)
+
+    // The heavier cover leads. The last leaves slow down as the book settles.
     const depth=unit*.089
-    rear.style.transform='translateZ('+(-depth)+'px) translateX(100%) rotateY(180deg)'
-    layers.forEach(({front,back},i)=>{
-      const p=i===8?0:smooth((t-1.48-i*.204)/(i===0?.95:.83))
+    layers.forEach((layer,i)=>{
+      const p=i===8?0:i===0?open:phase(1.97+(i-1)*.154+.003*(i-1)**2, .86+.022*i)
+      if(layer.progress===p)return
+      layer.progress=p
       const z=depth*((1-p)*(1-i/8)+p*i/8-1)
-      const angle=-179.6*p
-      const tr='translateZ('+z+'px) rotateY('+angle+'deg)'
-      front.style.transform=tr
-      back.style.transform=tr+' translateX(100%) rotateY(180deg)'
-      const shade=1-.26*Math.sin(Math.PI*p)
-      front.style.filter=back.style.filter='brightness('+shade+')'
+      const tr=`translateZ(${z}px) rotateY(${-179.6*p}deg)`
+      layer.front.style.transform=tr
+      layer.back.style.transform=tr+' translateX(100%) rotateY(180deg)'
     })
     if(burst>0){
-      const c=fx.getContext('2d'), size=Math.hypot(W,H),s=1-(1-burst)**3
-      c.clearRect(0,0,W,H);c.save();c.translate(W/2,H/2)
-      const g=c.createRadialGradient(0,0,0,0,0,size*(.03+s*.69))
+      const c=fx.getContext('2d'), size=Math.hypot(W,H)
+      const s=1-(1-burst*burst*(2-burst))**3
+      c.clearRect(0,0,W,H);c.save();c.translate(W/2,H/2-unit*.03)
+      c.globalAlpha=smooth(burst/.19)
+      const g=c.createRadialGradient(0,0,0,0,0,size*(.025+s*.74))
       g.addColorStop(0,'#fffef4');g.addColorStop(.28,'#fff5cf');g.addColorStop(.62,'#f7bd51a8');g.addColorStop(1,'#ffba3600')
-      c.fillStyle=g;c.fillRect(-W/2,-H/2,W,H)
+      c.fillStyle=g;c.fillRect(-W/2,-H/2-unit,W,H+unit)
       for(const [a,v,r,w] of sparks){
         c.save();c.rotate(a);c.translate(s*v*size,0);c.rotate(burst*w)
         c.fillStyle=w<3?'#fffaf0':'#ffd36e';c.fillRect(0,0,r*3,r);c.restore()
       }
       c.restore()
-      if(burst>.31)host.style.opacity='0'
+      host.style.opacity=1-phase(4.47,.72)
     }
-    if(t>4.48)finish()
+    if(t>=5.19)finish()
     else frame=requestAnimationFrame(render)
   }
   frame=requestAnimationFrame(render)
